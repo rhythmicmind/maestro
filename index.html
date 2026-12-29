@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Maestro · Solo studio</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <strong><i>𝄞</i> Maestro</strong><span></span
+    ><button id="guide">How to play</button
+    ><button id="cam">Enable camera</button>
+  </header>
+  <main>
+    <nav aria-label="Instrument"></nav>
+    <section id="stage">
+      <video muted playsinline></video><canvas id="waves"></canvas
+      ><canvas id="hands"></canvas>
+      <div id="title">
+        <small id="kind"></small>
+        <h1></h1>
+        <p id="tip"></p>
+      </div>
+      <div id="live" hidden>
+        <label><input type="checkbox" id="overlay" checked /> Guides</label>
+        <label><input type="checkbox" id="swap" /> Swap hands</label>
+      </div>
+      <output id="status" aria-live="polite"></output><b id="note">—</b>
+    </section>
+    <div class="tools">
+      <label
+        >Scale
+        <select id="scale">
+          <option>C major</option>
+          <option>C minor</option>
+          <option>C pentatonic</option>
+          <option>Chromatic</option>
+        </select></label
+      >
+      <label
+        >Octave
+        <select id="oct">
+          <option>−1</option>
+          <option selected>0</option>
+          <option>+1</option>
+        </select></label
+      >
+      <button id="pedal" aria-pressed="false">Sustain</button>
+      <span></span
+      ><label>Expression <input type="range" id="expr" value="78" /></label
+      ><label>Volume <input type="range" id="vol" value="60" /></label>
+    </div>
+    <div id="keys"></div>
+    <footer>
+      <button id="record">● &nbsp; Record</button
+      ><a hidden id="save">Save audio</a><span></span
+      ><button id="stop">Silence · Esc</button>
+    </footer>
+  </main>
+  <dialog>
+    <form method="dialog"><button>Close</button></form>
+    <h2>Playing Maestro</h2>
+    <p>
+      Press the letters on the keys, or drag across them. Strike near the bottom
+      for a stronger attack. Hold Shift for a louder keyboard attack. Space
+      holds sustain. Escape releases all notes.
+    </p>
+    <p>
+      Enable the camera and face it with your palm visible. Move your right
+      index finger horizontally to choose a note. Pinch thumb and index together
+      to sound it. Pinch lower for a stronger attack. Separate to release. Slide
+      while pinched to change notes. If the roles are reversed, select Swap
+      hands.
+    </p>
+    <p>
+      Raise your left palm for a crescendo. Pinch with that hand to hold
+      released notes. With one hand, use the expression slider and sustain
+      button. Keep your hands apart and use even lighting.
+    </p>
+    <p>
+      The camera uses a model downloaded from Google and jsDelivr. Frames stay
+      in this tab. Recording captures instrument audio only. Save your take
+      before recording again or leaving the page.
+    </p>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</html>
