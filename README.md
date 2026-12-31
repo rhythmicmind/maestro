@@ -1,12 +1,23 @@
 # Maestro
 
-A browser instrument for playing sampled piano, violin, cello, flute and timpani with a webcam, touch screen, mouse or computer keyboard.
+A browser instrument for playing sampled piano, violin, cello, concert flute and timpani plus a synthesized bansuri with a webcam, touch screen, mouse or computer keyboard.
 
 ## Play
 
-Select an instrument and press **A S D F G H J K**. The keys follow the chosen scale. Chromatic mode covers eight consecutive semitones. Hold Shift for a stronger attack, Space for sustain or Escape to clear notes. Use the sustain button on touch screens. Drag across keys to change pitch. Lower strikes produce a stronger attack.
+Select an instrument and press **A S D F G H J K**. The keys follow the chosen scale. Chromatic mode covers eight consecutive semitones in Solo pinch and ten in 10 fingers. Hold Shift for a stronger attack, Space for sustain or Escape to clear notes. Use the sustain button on touch screens. Drag across keys to change pitch. Lower strikes produce a stronger attack.
 
-**Camera** is optional. Enable it and allow access. Face the camera in even light with the palm visible, then try the following.
+**10 fingers** assigns one key to each finger. Select it under Play, enable the camera and open both palms with fingers pointing up. Keep one palm on each side of the mirrored preview. Curl a finger towards the palm to sound its key and straighten to release. Fold thumbs towards the little finger. Each finger must be seen open before it can play. Use the sliders and sustain button in this mode. Chords are supported on all instruments, including an ensemble effect on bansuri.
+
+| Hand | Little | Ring | Middle | Index | Thumb |
+| --- | --- | --- | --- | --- | --- |
+| Left | A | S | D | F | G |
+| Right | ; | L | K | J | H |
+
+Camera tracking estimates finger bends from a 2D image. Overlap, crossed hands and a closed fist can confuse the tracker. Start with a two-note chord. Press Escape to silence and reopen both hands to begin again.
+
+**Bansuri** uses a synthesized harmonic tone, filtered breath noise and delayed vibrato. The attack ramp is 8 ms. This is a synthesis setting, not a measurement of camera-to-speaker latency. Concert flute uses individual offsets to skip the quiet lead-in on each recording.
+
+**Solo pinch** is the default. The camera is optional. Enable it and allow access. Face the camera in even light with the palm visible, then try the following.
 
 1. Move your right index finger across the guides. The outlined key shows the selected note.
 2. Touch index finger to thumb to play. Pinch lower in the frame to strike harder. Move sideways while pinched to retrigger adjacent notes. Open to release.
@@ -49,7 +60,7 @@ git push -u origin main
 
 ## Tests
 
-Run `node --test tests/music.test.mjs` with Node 20+ to check scale mapping, sample coverage, pitch boundaries and pinch hysteresis. For browser testing follow [the checklist](TESTING.md).
+Run `node --test tests/*.mjs` with Node 20+ to check scale mapping, sample coverage, pitch boundaries and pinch hysteresis. For browser testing follow [the checklist](TESTING.md).
 
 ## Credits
 

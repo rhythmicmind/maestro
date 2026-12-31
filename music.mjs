@@ -3,6 +3,7 @@ export const banks = {
   Violin: [60, 64, 67, 69, 72, 76, 79, 81],
   Cello: [36, 40, 43, 50, 53, 57, 60, 64, 67],
   Flute: [60, 64, 69, 72, 76, 81],
+  Bansuri: [],
   Timpani: [42, 47, 49, 52],
 };
 export const base = {
@@ -10,6 +11,7 @@ export const base = {
   Violin: 60,
   Cello: 48,
   Flute: 60,
+  Bansuri: 60,
   Timpani: 36,
 };
 export function pitch(name, scale, oct, i) {

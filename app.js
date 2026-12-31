@@ -3,7 +3,7 @@ import { pitch, label, banks, clamp } from "./music.mjs";
 import { draw } from "./stage.js";
 import { camera } from "./camera.js";
 const $ = (id) => document.getElementById(id),
-  letters = "ASDFGHJK",
+  letters = "ASDFGHJKL;",
   names = Object.keys(banks);
 let name,
   ready = false,
@@ -69,6 +69,8 @@ function panic() {
 }
 function tune() {
   panic();
+  const ten = $("mode").value === "ten";
+  keys.forEach((k,i) => k.hidden = !ten && i >= 8);
   keys.forEach(
     (k, i) => (k.innerHTML = label(note(i)) + "<kbd>" + letters[i] + "</kbd>"),
   );
@@ -79,6 +81,7 @@ const descriptions = [
   "Bowed strings",
   "Cello section",
   "Concert flute",
+  "Synthesized bamboo flute",
   "Orchestral percussion",
 ];
 const tabs = names.map((n, i) => {
@@ -97,6 +100,7 @@ const tabs = names.map((n, i) => {
       "Slide between keys for a connected bow stroke.",
       "Shape a long note with the expression slider.",
       "Hold a note and raise expression to swell.",
+      "Hold a note to hear a gentle vibrato emerge.",
       "Strike lower on a key for a stronger hit.",
     ][i];
     $("status").textContent = "Loading samples…";
@@ -104,7 +108,7 @@ const tabs = names.map((n, i) => {
       await sound.load(n);
       if (name === n) {
         ready = true;
-        $("status").textContent = "Play with A S D F G H J K, mouse or touch";
+        $("status").textContent = "Play with the letter keys, mouse or touch";
       }
     } catch {
       if (name === n)
@@ -145,7 +149,7 @@ window.onkeydown = (e) => {
   )
     return;
   const i = letters.indexOf(e.key.toUpperCase());
-  if (i >= 0) down(e.code, i, e.shiftKey ? 1 : 0.7);
+  if (i >= 0 && !keys[i].hidden) down(e.code, i, e.shiftKey ? 1 : 0.7);
   if (e.code === "Space" && e.target.tagName !== "BUTTON") {
     e.preventDefault();
     space = true;
@@ -198,7 +202,25 @@ function motion(i, playing, hold, volume, attack) {
     down("hand", i, attack);
   else up("hand");
 }
-camera($, motion, () => motion(-1, false, false));
+function chord(notes) {
+  if (!notes.length) blocked = false;
+  const enabled = !blocked && !dialog.open && document.hasFocus();
+  keys.forEach((key, i) => {
+    const id = "finger-" + i;
+    if (enabled && notes.includes(i)) down(id, i, 0.63);
+    else up(id);
+  });
+}
+$("mode").addEventListener("change", () => {
+  tune();
+  $("status").textContent = $("mode").value === "ten"
+    ? "Open both palms, then curl a finger to play"
+    : "Pinch thumb and index to play";
+});
+camera($, motion, () => {
+  motion(-1, false, false);
+  chord([]);
+}, chord);
 const record = $("record"),
   save = $("save");
 if (!window.MediaRecorder) record.hidden = true;

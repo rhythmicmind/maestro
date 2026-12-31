@@ -48,6 +48,7 @@ export async function load(name) {
 export function play(id, name, n, velocity) {
   release(id, true);
   if (voices.size >= 20) release(voices.keys().next().value, true);
+  if (name === "Bansuri") return bamboo(id, n, velocity);
   const root = nearest(name, n),
     source = ctx.createBufferSource(),
     gain = ctx.createGain(),
@@ -60,7 +61,7 @@ export function play(id, name, n, velocity) {
   gain.gain.setValueAtTime(0, t);
   gain.gain.linearRampToValueAtTime(
     velocity,
-    t + (source.loop ? 0.045 : 0.004),
+    t + (name === "Flute" ? 0.009 : source.loop ? 0.045 : 0.004),
   );
   source.connect(gain).connect(expression);
   const voice = { source, gain, name };
@@ -70,7 +71,9 @@ export function play(id, name, n, velocity) {
     source.disconnect();
     gain.disconnect();
   };
-  source.start();
+  // Skip the quiet lead-in without changing the loop points.
+  const offset = {60:0.165,64:0.128,69:0.034,72:0.025,76:0.046,81:0.047};
+  source.start(t, name === "Flute" ? offset[root] : 0);
 }
 export function release(id, force = false) {
   const v = voices.get(id);
@@ -85,4 +88,44 @@ export function release(id, force = false) {
 }
 export function silence() {
   for (const id of voices.keys()) release(id, true);
+}
+
+// A soft harmonic core, a filtered air jet and a small settling pitch bend.
+let air, wave;
+function bamboo(id, midi, velocity) {
+  if (!air) {
+    air = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = air.getChannelData(0);
+    for (let i=0; i<data.length; i++) data[i] = Math.random()*2-1;
+    wave = ctx.createPeriodicWave(new Float32Array(7),
+      Float32Array.from([0,1,0.19,0.085,0.035,0.018,0.009]));
+  }
+  const t = ctx.currentTime, f = 440 * 2 ** ((midi-69)/12);
+  const tone = ctx.createOscillator(), wind = ctx.createBufferSource();
+  const gain = ctx.createGain(), breath = ctx.createGain(), band = ctx.createBiquadFilter();
+  const vibrato = ctx.createOscillator(), depth = ctx.createGain();
+  tone.setPeriodicWave(wave);
+  tone.frequency.setValueAtTime(f*0.991,t);
+  tone.frequency.linearRampToValueAtTime(f,t+0.045);
+  vibrato.frequency.value = 4.9;
+  depth.gain.setValueAtTime(0,t);
+  depth.gain.linearRampToValueAtTime(7,t+0.42);
+  vibrato.connect(depth).connect(tone.detune);
+  wind.buffer = air;
+  wind.loop = true;
+  band.type = "bandpass";
+  band.frequency.value = Math.min(6100, 1200+f*2);
+  band.Q.value = 1.8;
+  breath.gain.setValueAtTime(0.35,t);
+  breath.gain.setTargetAtTime(0.10,t+0.009,0.035);
+  wind.connect(band).connect(breath).connect(gain);
+  tone.connect(gain).connect(expression);
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(0.46*velocity,t+0.008);
+  gain.gain.setTargetAtTime(0.36*velocity,t+0.009,0.055);
+  const nodes = [tone, wind, vibrato];
+  const source = { stop(end) { nodes.forEach(node => node.stop(end)); } };
+  voices.set(id,{source,gain,name:"Bansuri"});
+  tone.onended = () => [...nodes,depth,band,breath,gain].forEach(node=>node.disconnect());
+  nodes.forEach(node=>node.start(t));
 }

@@ -313,3 +313,15 @@ h2 {
     height: 125px;
   }
 }
+#keys button[hidden] { display: none; }
+dialog strong { font: bold 1em system-ui; color: var(--gold); }
+@media(max-width:600px) {
+  nav { display:grid; grid-template-columns:repeat(3,1fr); }
+  .tools { grid-template-columns:1fr 1fr; }
+  .tools select { min-width:0; max-width:70%; }
+  .tools input { max-width:48%; }
+  #pedal { grid-area:auto; }
+  #keys button { font-size:clamp(11px,3.3vw,16px); }
+  #live { padding:4px; top:4px; }
+  output { font-size:11px; }
+}
